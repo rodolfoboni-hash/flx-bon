@@ -1,3 +1,34 @@
+## Projeto FLX Oni (estas regras têm prioridade sobre todo o resto deste arquivo)
+
+### Quem decide
+- Este repositório é o FLX Oni, um projeto independente derivado do CADCraft. O dono é o operador (o usuário). Ele decide as regras, e não a storytold.
+- NUNCA abrir, comentar ou reivindicar issues ou pull requests em repositórios da storytold. Não enviar nada para o upstream.
+- Ignorar as regras sobre claims, RFCs, revisões e prazos de PR da storytold. Trabalhar só localmente, neste repositório.
+
+### Objetivo
+- Editor 2D de fluxogramas de processo químico (PFD/P&ID). No futuro, vai calcular balanço de massa.
+- O objetivo NÃO é imitar o AutoCAD. Ignorar a meta de "AutoCAD parity" e não rodar cargo xtask parity.
+- Apenas 2D. As funções 3D devem ser ocultadas da interface.
+
+### Nome e marca
+- O nome que aparece para o usuário é sempre "FLX Oni".
+- Não usar o nome nem o logo CADCraft/ArtCraft na interface. Os arquivos de docs/brand/ (marca ArtCraft) devem ser substituídos pela marca FLX Oni.
+- Manter LICENSE-MIT, LICENSE-APACHE, ATTRIBUTION.md e os avisos de copyright originais.
+
+### Textos e idioma
+- Continuar usando o sistema de tradução que já existe, com o inglês como chave.
+- O português do Brasil é o idioma padrão do FLX Oni. As traduções ficam neste repositório, e não em storytold/craft-i18n.
+
+### Proteção legal (manter rigorosamente)
+- Seguir as regras de clean room e de licenças. Não copiar código, símbolos ou textos de outros programas (Aspen, DWSIM, Visio etc.).
+- Antes de adicionar qualquer biblioteca, explicar a licença dela e pedir a minha aprovação.
+
+### Regras de trabalho
+- O usuário não sabe programar: explicar tudo em português simples.
+- Mostrar o plano e esperar aprovação antes de editar o código.
+- Uma mudança por vez.
+- Antes de concluir, rodar as verificações da seção "This repository" (exceto parity) e dizer quais passaram e quais não rodaram.
+
 <!-- craft-agents:start source=5b1a2b1982fe7c774739d06d4a3818033cf4884c sha256=41dc0e35957946bfe7639237fbf1eca92093fe7f6bd76a778779c359c4e4a82a -->
 # Rules for agents in Craft repositories
 
