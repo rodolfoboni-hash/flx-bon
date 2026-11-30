@@ -18,9 +18,9 @@ use serde::{Deserialize, Serialize};
 pub enum ThemePref {
     /// Follow the operating system's light/dark appearance, live.
     System,
-    Light,
-    /// The default: CADCraft's original look.
     #[default]
+    Light,
+    /// CADCraft's original dark look.
     Dark,
 }
 
@@ -54,7 +54,7 @@ impl ThemePref {
 
 thread_local! {
     /// The theme in use on the UI thread (set by [`set_active`] each frame).
-    static ACTIVE: Cell<Theme> = const { Cell::new(Theme::Dark) };
+    static ACTIVE: Cell<Theme> = const { Cell::new(Theme::Light) };
 }
 
 /// The theme [`Tokens::get`] returns colours for.
@@ -174,8 +174,7 @@ impl Tokens {
         paper: Color32::WHITE,
     };
 
-    /// Light grey chrome with dark text. The drawing-area colours (canvas, grid, axes, selection,
-    /// grips, snap markers, selection windows) are the same as [`Tokens::DARK`]'s.
+    /// Light grey chrome with dark text and a white model-space background.
     pub const LIGHT: Tokens = Tokens {
         chrome: Color32::from_rgb(0xe4, 0xe7, 0xeb),
         chrome_dark: Color32::from_rgb(0xd5, 0xd9, 0xdf),
@@ -184,6 +183,13 @@ impl Tokens {
         control: Color32::from_rgb(0xdc, 0xe0, 0xe6),
         control_hover: Color32::from_rgb(0xcb, 0xd2, 0xdc),
         border: Color32::from_rgb(0xb3, 0xba, 0xc4),
+        canvas: Color32::WHITE,
+        grid_minor: Color32::from_gray(242),
+        grid_major: Color32::from_gray(227),
+        axis_x: Color32::from_rgb(241, 193, 193),
+        axis_y: Color32::from_rgb(193, 231, 198),
+        canvas_ink: Color32::from_rgb(0x47, 0x50, 0x5c),
+        crosshair: Color32::from_rgb(0x20, 0x20, 0x20),
         text: Color32::from_rgb(0x1d, 0x23, 0x2b),
         text_dim: Color32::from_rgb(0x47, 0x50, 0x5c),
         text_faint: Color32::from_rgb(0x62, 0x6a, 0x76),

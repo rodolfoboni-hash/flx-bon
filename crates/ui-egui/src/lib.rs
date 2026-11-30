@@ -1463,7 +1463,7 @@ mod tests {
     #[test]
     fn theme_choice_persists_and_drives_tokens() {
         let mut a = app();
-        assert_eq!(a.ui.theme, ThemePref::Dark, "default keeps today's look");
+        assert_eq!(a.ui.theme, ThemePref::Light, "the default interface is light");
         assert!(a.run("ui.theme", json!({ "theme": "Purple" })).is_err());
         assert_eq!(a.run("ui.theme", json!({ "theme": "light" })).ok(), Some(json!({ "theme": "light", "shown": "light" })));
         // Saved and restored by the host.

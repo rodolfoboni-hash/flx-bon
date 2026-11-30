@@ -180,7 +180,7 @@ fn display(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
         ui.end_row();
 
         let background_caption = ui.label(crate::tl!("Model background"));
-        color_row(ui, app.options.model_background, Tokens::DARK.canvas, "modelBackground", changes, background_caption.id);
+        color_row(ui, app.options.model_background, Tokens::of(app.shown_theme()).canvas, "modelBackground", changes, background_caption.id);
         ui.end_row();
 
         let paper_caption = ui.label(crate::tl!("Layout paper"));

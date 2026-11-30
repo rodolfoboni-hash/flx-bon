@@ -101,7 +101,7 @@ fn json_form_sets_interface_and_engine_preferences_all_or_nothing() {
     a.run("options", json!({"modelBackground": null, "interfaceLanguage": "uk"})).unwrap();
     assert_eq!(a.options.model_background, None);
     let r = a.run("options", json!({"reset": true})).unwrap();
-    assert_eq!((r["theme"].clone(), r["GRIPSIZE"].clone(), r["snapMarkerSize"].clone()), (json!("dark"), json!(5.0), json!(11.0)));
+    assert_eq!((r["theme"].clone(), r["GRIPSIZE"].clone(), r["snapMarkerSize"].clone()), (json!("light"), json!(5.0), json!(11.0)));
     assert_eq!(r["interfaceLanguage"], "uk");
 }
 
@@ -156,7 +156,9 @@ fn model_background_reaches_the_drawing_area_tokens() {
         out.textures_delta.clear();
     };
     frame(&mut a);
-    assert_eq!(Tokens::get().canvas, Tokens::DARK.canvas);
+    assert_eq!(Tokens::get().canvas, Color32::WHITE);
+    let bg = Tokens::get().canvas;
+    assert_eq!(cadcraft_color::display_rgb(cadcraft_color::Rgb(255, 255, 255), true, cadcraft_color::Rgb(bg.r(), bg.g(), bg.b())), cadcraft_color::Rgb(0, 0, 0));
     a.run("options", json!({"modelBackground": "#ffffff", "paperBackground": "#202020"})).unwrap();
     frame(&mut a);
     let t = Tokens::get();
@@ -164,10 +166,10 @@ fn model_background_reaches_the_drawing_area_tokens() {
     assert_eq!(t.paper, Color32::from_gray(0x20));
     assert!(cadcraft_ui_egui::theme::luminance(t.crosshair) < 0.5, "a dark crosshair on a white background");
     assert_ne!(t.grid_minor, Tokens::DARK.grid_minor);
-    assert_eq!(t.chrome, Tokens::DARK.chrome, "the interface keeps its theme");
+    assert_eq!(t.chrome, Tokens::LIGHT.chrome, "the interface keeps its theme");
     a.run("options", json!({"reset": true})).unwrap();
     frame(&mut a);
-    assert_eq!(Tokens::get(), Tokens::DARK);
+    assert_eq!(Tokens::get(), Tokens::LIGHT);
 }
 
 #[test]

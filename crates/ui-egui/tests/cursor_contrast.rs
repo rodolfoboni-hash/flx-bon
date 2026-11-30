@@ -120,7 +120,7 @@ fn model_cursor_keeps_following_live_background_preferences() {
     c.app.run("options", json!({"modelBackground": "#ffffff"})).unwrap();
     c.assert_ink(at, DARK_INK, "white model");
     c.app.run("options", json!({"modelBackground": null, "theme": "light"})).unwrap();
-    c.assert_ink(at, LIGHT_INK, "reset model with light interface");
+    c.assert_ink(at, DARK_INK, "reset model with light interface");
 }
 
 #[test]
