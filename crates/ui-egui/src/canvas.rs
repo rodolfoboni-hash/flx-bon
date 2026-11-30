@@ -394,7 +394,6 @@ struct CanvasPaint<'a> {
     ui: &'a mut egui::Ui,
     painter: &'a egui::Painter,
     tokens: Tokens,
-    full: Rect,
     tiles: &'a [(Rect, cadcraft_engine::ModelTile)],
     rect: Rect,
     xf: Xf,
@@ -557,7 +556,6 @@ fn paint_pointer_overlay(frame: &mut CanvasPaint<'_>, paper_rect: Option<Rect>, 
     let painter = frame.painter;
     let t = frame.tokens;
     let rect = frame.rect;
-    let full = frame.full;
     let tiles = frame.tiles;
     let xf = frame.xf;
     let inside = frame.inside;
@@ -588,10 +586,6 @@ fn paint_pointer_overlay(frame: &mut CanvasPaint<'_>, paper_rect: Option<Rect>, 
     // `last_command`, e.g. immediately undoing the edit after Cmd+Z).
     if !crate::parametric::take_keyboard(app) {
         crate::cmdline::keyboard(app, ui.ctx());
-    }
-    // Command line overlay.
-    if app.ui.show_command_line {
-        crate::cmdline::show(app, ui, full);
     }
     // Crosshair cursor.
     if inside && !on_menu {
@@ -1065,7 +1059,6 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         ui,
         painter: &painter,
         tokens: t,
-        full,
         tiles: &tiles,
         rect,
         xf,
@@ -1179,7 +1172,6 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
         ui,
         painter,
         tokens: t,
-        full,
         tiles,
         rect,
         xf,
@@ -1235,7 +1227,6 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
             ui,
             painter,
             tokens: t,
-            full,
             tiles,
             rect,
             xf,
@@ -1333,7 +1324,6 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
             ui,
             painter,
             tokens: t,
-            full,
             tiles,
             rect,
             xf,

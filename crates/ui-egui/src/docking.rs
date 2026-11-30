@@ -24,6 +24,7 @@ use serde_json::{Value, json};
 pub enum Panel {
     Canvas,
     ToolSets,
+    CommandLine,
     QuickCalc,
     Layers,
     Properties,
@@ -33,13 +34,14 @@ pub enum Panel {
 }
 
 impl Panel {
-    pub const ALL: &[Self] = &[Self::Canvas, Self::ToolSets, Self::Layers, Self::Properties, Self::ExternalRefs];
+    pub const ALL: &[Self] = &[Self::Canvas, Self::ToolSets, Self::CommandLine, Self::Layers, Self::Properties, Self::ExternalRefs];
     /// Every panel, the ones opened on request included.
-    const EVERY: [Self; 7] = [Self::Canvas, Self::ToolSets, Self::QuickCalc, Self::Layers, Self::Properties, Self::ExternalRefs, Self::Blocks];
+    const EVERY: [Self; 8] = [Self::Canvas, Self::ToolSets, Self::CommandLine, Self::QuickCalc, Self::Layers, Self::Properties, Self::ExternalRefs, Self::Blocks];
     pub fn id(self) -> &'static str {
         match self {
             Self::Canvas => "canvas",
             Self::ToolSets => "toolSets",
+            Self::CommandLine => "commandLine",
             Self::QuickCalc => "quickCalc",
             Self::Layers => "layers",
             Self::Properties => "properties",
@@ -51,6 +53,7 @@ impl Panel {
         match self {
             Self::Canvas => "Drawing",
             Self::ToolSets => "Tool Sets",
+            Self::CommandLine => "Command Line",
             Self::QuickCalc => "QuickCalc",
             Self::Layers => "Layers",
             Self::Properties => "Properties",
@@ -64,6 +67,7 @@ impl Panel {
         match self {
             Self::Canvas => None,
             Self::ToolSets => Some(Icon::Switcher),
+            Self::CommandLine => None,
             Self::QuickCalc => Some(Icon::Table),
             Self::Layers => Some(Icon::Layers),
             Self::Properties => Some(Icon::Properties),
@@ -89,9 +93,9 @@ pub type Workspace = craft_behavior::dock::Workspace<Panel>;
 
 /// The panel layout's shape version, saved beside it. Layouts saved without it, or with an
 /// older one, are the split frames from before the dock columns and give way to the default.
-pub const LAYOUT_VERSION: u32 = 3;
+pub const LAYOUT_VERSION: u32 = 4;
 
-/// Width of the left dock's Tool Sets column.
+/// Default width for the Tool Sets palette when placed separately.
 pub const TOOL_SETS_WIDTH: f32 = 220.0;
 /// Width of the right dock's palettes column.
 pub const PALETTES_WIDTH: f32 = 300.0;
@@ -103,27 +107,22 @@ fn dock(side: DockEdge, width: f32, groups: &[Panel]) -> Node<Panel> {
     Node::dock(side, vec![Column::new(groups).with_width(width)])
 }
 
-/// Tool Sets in the left dock, the drawing, and Properties in the right dock.
+/// The drawing and the tools, command line and properties in the right dock.
 pub fn default_workspace() -> Workspace {
     Workspace::new(Layout::new(
         Some(Node::split(
             Axis::X,
-            SplitSize::FixedFirst(TOOL_SETS_WIDTH),
-            dock(DockEdge::Start, TOOL_SETS_WIDTH, &[Panel::ToolSets]),
-            Node::split(
-                Axis::X,
-                SplitSize::FixedSecond(PALETTES_WIDTH),
-                tabs(Panel::Canvas),
-                dock(DockEdge::End, PALETTES_WIDTH, &[Panel::Properties]),
-            ),
+            SplitSize::FixedSecond(PALETTES_WIDTH),
+            tabs(Panel::Canvas),
+            dock(DockEdge::End, PALETTES_WIDTH, &[Panel::ToolSets, Panel::CommandLine, Panel::Properties]),
         )),
         Vec::new(),
     ))
 }
 
-/// The dock a panel belongs in: Tool Sets on the left, the palettes on the right.
-fn home_side(panel: Panel) -> (DockEdge, f32) {
-    if panel == Panel::ToolSets { (DockEdge::Start, TOOL_SETS_WIDTH) } else { (DockEdge::End, PALETTES_WIDTH) }
+/// The default dock for palettes.
+fn home_side(_panel: Panel) -> (DockEdge, f32) {
+    (DockEdge::End, PALETTES_WIDTH)
 }
 
 /// The panels of every dock group on `side`: columns from the window edge inwards, groups from
@@ -157,6 +156,7 @@ fn docked(layout: &Layout<Panel>, panel: Panel) -> bool {
 fn home_anchor(layout: &Layout<Panel>, panel: Panel) -> Option<(Panel, bool)> {
     let neighbours: &[(Panel, bool)] = match panel {
         Panel::Canvas | Panel::ToolSets => &[],
+        Panel::CommandLine => &[(Panel::ToolSets, true), (Panel::Properties, false)],
         Panel::Layers => &[(Panel::Properties, false), (Panel::ExternalRefs, false)],
         Panel::Properties => &[(Panel::Layers, true), (Panel::ExternalRefs, false)],
         Panel::ExternalRefs => &[(Panel::Properties, true), (Panel::Layers, true)],
@@ -425,6 +425,7 @@ impl DockOperation {
 
 fn sync(workspace: &mut Workspace, app: &crate::CadApp) -> Result<(), String> {
     set_visible(workspace, Panel::ToolSets, app.ui.show_toolsets)?;
+    set_visible(workspace, Panel::CommandLine, app.ui.show_command_line)?;
     if !app.ui.show_palettes {
         set_visible(workspace, Panel::Layers, false)?;
         set_visible(workspace, Panel::Properties, false)?;
@@ -438,6 +439,7 @@ fn sync(workspace: &mut Workspace, app: &crate::CadApp) -> Result<(), String> {
 
 fn publish_visibility(app: &mut crate::CadApp, workspace: &Workspace) {
     app.ui.show_toolsets = workspace.layout().contains(&Panel::ToolSets);
+    app.ui.show_command_line = workspace.layout().contains(&Panel::CommandLine);
     app.ui.show_palettes = workspace.layout().contains(&Panel::Layers) || workspace.layout().contains(&Panel::Properties);
 }
 
@@ -510,6 +512,8 @@ impl PanelSpecs<Panel> for DockSpecs {
             Panel::Canvas => spec.canvas(),
             // Layers keeps its list's height above Properties, which takes the rest of the column.
             Panel::Layers => spec.heights(DockHeights::new(LAYERS_HEIGHT)),
+            Panel::ToolSets => spec.heights(DockHeights::new(350.0)),
+            Panel::CommandLine => spec.heights(DockHeights::new(110.0)),
             _ => spec,
         }
     }
@@ -542,6 +546,7 @@ impl PanelGlyph {
         static BLOCKS: PanelGlyph = PanelGlyph(Icon::Blocks);
         match panel {
             Panel::Canvas => None,
+            Panel::CommandLine => None,
             Panel::ToolSets => Some(&TOOL_SETS),
             Panel::QuickCalc => Some(&QUICK_CALC),
             Panel::Layers => Some(&LAYERS),
@@ -673,6 +678,7 @@ impl DockPanels<Panel> for Panels<'_> {
             // The drawing is its group's `group_view`.
             Panel::Canvas => {}
             Panel::ToolSets => crate::palettes::toolsets(app, ui),
+            Panel::CommandLine => crate::cmdline::show(app, ui, ui.max_rect()),
             Panel::QuickCalc => crate::palettes::quickcalc::show(app, ui),
             Panel::Layers => {
                 egui::ScrollArea::vertical()
@@ -727,6 +733,7 @@ fn panel_limits(panel: &Panel) -> SizeLimits {
         Panel::Canvas => (vec2(300.0, 180.0), SizeLimits::BOUND),
         Panel::QuickCalc => (vec2(240.0, 160.0), 600.0),
         Panel::ToolSets => (vec2(220.0, 150.0), 480.0),
+        Panel::CommandLine => (vec2(220.0, 75.0), 480.0),
         Panel::Layers | Panel::Properties | Panel::ExternalRefs => (vec2(220.0, 100.0), 720.0),
         Panel::Blocks => (vec2(240.0, 260.0), 720.0),
     };

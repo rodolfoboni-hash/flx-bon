@@ -83,6 +83,8 @@ fn read(path: &Path) -> Result<Option<UiState>, String> {
     ui.show_toolbar = false;
     if !current {
         ui.show_palettes = true;
+        ui.show_toolsets = true;
+        ui.show_command_line = true;
     }
     if let Some(docking) = docking.filter(|_| current)
         && let Ok(docking) = serde_json::from_value::<cadcraft_ui_egui::docking::Workspace>(docking)
