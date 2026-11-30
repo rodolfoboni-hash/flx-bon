@@ -201,7 +201,7 @@ impl Default for UiState {
             interface_language: i18n::Preference::default(),
             show_toolsets: true,
             show_palettes: true,
-            show_toolbar: true,
+            show_toolbar: false,
             show_file_tabs: true,
             show_status_bar: true,
             show_command_line: true,

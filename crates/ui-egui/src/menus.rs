@@ -96,7 +96,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.animations.on", "On", &["View", "Accessibility", "Animation Effects", "On"], None),
     ("ui.animations.off", "Off", &["View", "Accessibility", "Animation Effects", "Off"], None),
     ("ui.animations", "Animation Effects", &[], None),
-    ("ui.toggle.toolbar", "Tool Bar", &["Window", "Tool Bar"], None),
+    ("ui.toggle.toolbar", "Tool Bar", &[], None),
     ("ui.toggle.filetabs", "File Tab", &["Window", "File Tab"], None),
     ("ui.toggle.statusbar", "Status Bar", &["Window", "Status Bar"], None),
     ("ui.toggle.cmdline", "Command Line", &["Window", "Command Line"], Some("Cmd+9")),
@@ -815,6 +815,18 @@ pub fn menu_bar(app: &mut CadApp, ui: &mut egui::Ui) {
                             entry_ui(ui, e, &mut clicked);
                         }
                     });
+                }
+                for (icon, id, label) in [
+                    (crate::icons::Icon::New, "new", "New Drawing"),
+                    (crate::icons::Icon::Open, "open", "Open"),
+                    (crate::icons::Icon::Save, "qsave", "Save"),
+                    (crate::icons::Icon::SaveAs, "saveas", "Save As"),
+                    (crate::icons::Icon::Undo, "u", "Undo"),
+                    (crate::icons::Icon::Redo, "redo", "Redo"),
+                ] {
+                    if crate::icons::button(ui, icon, 20.0, label, false).clicked() {
+                        clicked = Some(id.to_string());
+                    }
                 }
             });
         },

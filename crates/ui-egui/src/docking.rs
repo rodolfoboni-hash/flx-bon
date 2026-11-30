@@ -89,7 +89,7 @@ pub type Workspace = craft_behavior::dock::Workspace<Panel>;
 
 /// The panel layout's shape version, saved beside it. Layouts saved without it, or with an
 /// older one, are the split frames from before the dock columns and give way to the default.
-pub const LAYOUT_VERSION: u32 = 2;
+pub const LAYOUT_VERSION: u32 = 3;
 
 /// Width of the left dock's Tool Sets column.
 pub const TOOL_SETS_WIDTH: f32 = 220.0;
@@ -103,7 +103,7 @@ fn dock(side: DockEdge, width: f32, groups: &[Panel]) -> Node<Panel> {
     Node::dock(side, vec![Column::new(groups).with_width(width)])
 }
 
-/// Tool Sets in the left dock, the drawing, and Layers above Properties in the right dock.
+/// Tool Sets in the left dock, the drawing, and Properties in the right dock.
 pub fn default_workspace() -> Workspace {
     Workspace::new(Layout::new(
         Some(Node::split(
@@ -114,7 +114,7 @@ pub fn default_workspace() -> Workspace {
                 Axis::X,
                 SplitSize::FixedSecond(PALETTES_WIDTH),
                 tabs(Panel::Canvas),
-                dock(DockEdge::End, PALETTES_WIDTH, &[Panel::Layers, Panel::Properties]),
+                dock(DockEdge::End, PALETTES_WIDTH, &[Panel::Properties]),
             ),
         )),
         Vec::new(),
