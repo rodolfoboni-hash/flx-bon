@@ -1,3 +1,31 @@
+## Projeto FLX Bon (estas regras têm prioridade sobre todo o resto deste arquivo)
+
+### Quem decide
+- Este repositório é o FLX Bon, um projeto independente derivado do CADCraft. Quem decide é o operador (o usuário), não a storytold.
+- NUNCA abrir, comentar ou reivindicar issues/PRs em repositórios da storytold. Nada é enviado ao upstream.
+- Ignorar regras da storytold sobre claims, RFCs, revisões, prazos de PR e "AutoCAD parity". Não rodar `cargo xtask parity`.
+
+### Objetivo
+- Editor 2D de fluxogramas de processo químico (PFD/P&ID): equipamentos, linhas de corrente, instrumentos com TAG. No futuro: balanço de massa.
+- Apenas 2D. Funções 3D devem ser ocultadas da interface.
+- O app principal é `apps/cadcraft`, que vai sendo transformado no FLX Bon. Nomes internos de crates, pastas e binários NÃO mudam (para facilitar merges do upstream); só muda o que o usuário vê.
+
+### Nome, marca e idioma
+- Nome visível ao usuário: sempre "FLX Bon". Não mostrar o nome nem o logo CADCraft/ArtCraft na interface; a marca de docs/brand/ deve ser removida ou substituída.
+- Manter LICENSE-MIT, LICENSE-APACHE, NOTICE, ATTRIBUTION.md e os avisos de copyright originais.
+- Usar o sistema de tradução existente (chave em inglês). Português do Brasil é o idioma padrão; as traduções ficam neste repositório.
+
+### Proteção legal
+- Clean room: não copiar código, símbolos ou textos de outros programas (Aspen, DWSIM, Visio, AutoCAD Plant 3D etc.).
+- Antes de adicionar qualquer dependência nova, informar a licença e pedir aprovação.
+
+### Como trabalhar
+- O programa SEMPRE precisa compilar e rodar. Cada tarefa é pequena e termina com build verde.
+- Uma mudança por tarefa; a tarefa enviada pelo usuário já é o plano aprovado, pode executar.
+- Não criar nem atualizar documentos de visão/planejamento (VISAO.md, ROADMAP etc.). Não editar este bloco do AGENTS.md.
+- Antes de concluir: `cargo build -p cadcraft` e `cargo test` dos crates alterados; informar o que passou e o que não rodou. `cargo xtask ci` completo não é obrigatório.
+- O usuário não programa: responder em português simples e curto, dizendo o que mudou e como testar.
+
 <!-- craft-agents:start source=5b1a2b1982fe7c774739d06d4a3818033cf4884c sha256=41dc0e35957946bfe7639237fbf1eca92093fe7f6bd76a778779c359c4e4a82a -->
 # Rules for agents in Craft repositories
 
