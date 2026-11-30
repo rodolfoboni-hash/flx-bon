@@ -113,16 +113,6 @@ fn toolset_tabs_traverse_and_activate_without_drafting_commands() {
         assert!(focused(&h).is_some() && !h.get_by_label("New Drawing (⌘N)").is_focused(), "Tab from the document tabs enters the palettes");
     }
     assert!(h.get_by_label("Drafting").is_focused(), "Tab from the document tabs reaches the palettes");
-    tap(&mut h, Key::Tab, Modifiers::NONE);
-    steps(&mut h, 2);
-    assert!(h.get_by_label("Modeling").is_focused());
-    tap(&mut h, Key::Space, Modifiers::NONE);
-    steps(&mut h, 3);
-    assert_eq!(h.state().ui.toolset_tab, "Modeling");
-    assert!(h.state().session.running.is_none());
-    tap(&mut h, Key::Tab, Modifiers::SHIFT);
-    steps(&mut h, 2);
-    assert!(h.get_by_label("Drafting").is_focused());
     tap(&mut h, Key::Enter, Modifiers::NONE);
     steps(&mut h, 3);
     assert_eq!(h.state().ui.toolset_tab, "Drafting");

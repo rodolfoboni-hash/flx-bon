@@ -1,5 +1,5 @@
 //! The drawing area: grid, entities, selection highlighting, grips, rubber bands, object-snap
-//! markers, crosshair cursor, ViewCube, UCS icon and mouse handling.
+//! markers, crosshair cursor, UCS icon and mouse handling.
 
 use cadcraft_color::Rgb;
 use cadcraft_doc::Handle;
@@ -41,7 +41,7 @@ use pick::{edit_text_at, hatch_at, wheel_zoom_points};
 #[cfg(test)]
 use viewport::viewport_highlight_tolerance;
 use viewport::{HoverPart, VpContent, VpHighlight, draw_vp_content, ensure_vp_content};
-use widgets::{draw_tiles, draw_ucs_icon, draw_viewcube, tile_rects, tile_xf, viewport_label};
+use widgets::{draw_tiles, draw_ucs_icon, tile_rects, tile_xf, viewport_label};
 
 /// World ↔ screen transform for the canvas rect.
 #[derive(Clone, Copy, Debug)]
@@ -551,7 +551,7 @@ fn paint_content_highlights(frame: &mut CanvasPaint<'_>, bg: Rgb, sel: &[Handle]
     }
 }
 
-fn paint_pointer_overlay(frame: &mut CanvasPaint<'_>, paper_rect: Option<Rect>, surround: Color32, sheet: Option<cadcraft_render::Sheet>) {
+fn paint_pointer_overlay(frame: &mut CanvasPaint<'_>, paper_rect: Option<Rect>, surround: Color32) {
     let app = &mut *frame.app;
     let ui = &mut *frame.ui;
     let painter = frame.painter;
@@ -572,7 +572,7 @@ fn paint_pointer_overlay(frame: &mut CanvasPaint<'_>, paper_rect: Option<Rect>, 
         draw_snap_marker(painter, xf.to_screen(hit.point), &hit);
     }
     draw_tiles(app, ui, tiles);
-    // UCS icon, ViewCube and viewport label.
+    // UCS icon and viewport label.
     if app.session.ucsicon_bits() & 1 != 0 {
         let place = crate::viewcube::IconPlace::of(app, rect, xf.twist, |p| xf.to_screen(p));
         draw_ucs_icon(painter, &place);
@@ -581,9 +581,6 @@ fn paint_pointer_overlay(frame: &mut CanvasPaint<'_>, paper_rect: Option<Rect>, 
         if app.session.running.is_none() && app.session.pending_window.is_none() {
             crate::viewcube::ucs_icon(app, ui, rect, &place);
         }
-    }
-    if app.ui.show_viewcube && sheet.is_none() {
-        draw_viewcube(app, ui, rect);
     }
     viewport_label(painter, rect);
     // Typing and Escape reach the command line even when its overlay is hidden, unless the
@@ -1351,7 +1348,6 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
         },
         paper_rect,
         surround,
-        sheet,
     );
 }
 

@@ -23,16 +23,6 @@ fn xline_angle_and_offset() {
     shows(&s, "Specify offset distance or [Through] <1.0000>:");
 }
 
-#[test]
-fn helix_radii_and_height() {
-    let mut s = Session::new();
-    s.script("helix\n0,0\n").unwrap();
-    shows(&s, "Specify base radius or [Diameter] <1.0000>:");
-    s.cmdline("5").unwrap();
-    shows(&s, "Specify top radius or [Diameter] <5.0000>:");
-    s.cmdline("").unwrap();
-    shows(&s, "Specify helix height or [Axis endpoint/Turns/turn Height/tWist] <1.0000>:");
-}
 
 #[test]
 fn blend_first_object() {

@@ -1,9 +1,9 @@
 //! Draw menu depth (M1/M2): every ARC and CIRCLE variant, ELLIPSE axis/arc entries, RECTANG
-//! options, DIVIDE/MEASURE, REVCLOUD, WIPEOUT, XLINE options, 3DPOLY, MLINE, HELIX, spline by
+//! options, DIVIDE/MEASURE, REVCLOUD, WIPEOUT, XLINE options, MLINE, spline by
 //! control vertices, CENTERMARK and CENTERLINE. Each has a JSON form and a prompt sequence.
 
-use cadcraft_doc::{EntityKind, Handle, Helix, HelixConstrain, Point, Polyline3d, RayLine, Wipeout};
-use cadcraft_geom::{Arc, Circle, Ellipse, Line, PolyVertex, Polyline, Spline, TAU, Vec2, Vec3, norm_angle, shoelace};
+use cadcraft_doc::{EntityKind, Handle, Point, RayLine, Wipeout};
+use cadcraft_geom::{Arc, Circle, Ellipse, Line, PolyVertex, Polyline, Spline, TAU, Vec2, norm_angle, shoelace};
 use serde_json::{Value, json};
 
 use super::curves::{self, Chain, MAX_GEN, TanObj};
@@ -29,7 +29,7 @@ pub(crate) use arc::arc_machine;
 use arc::{ArcContinueM, ArcV, run_arc_continue, run_arc_variant, seq};
 use centermark::{CenterM, run_centerline, run_centermark};
 pub(super) use curves3d::SplineCvM;
-use curves3d::{HelixM, Poly3dM, run_3dpoly, run_helix, run_spline_cv};
+use curves3d::run_spline_cv;
 use divide::{DivideM, run_divide, run_measure};
 use ellipse::{run_ellipse_arc, run_ellipse_axis};
 pub(crate) use rect::{RectM2, run_rectang2};
@@ -138,15 +138,6 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["Draw", "Wipeout"])
             .params("{points: [[x,y],...]} | {handle (closed polyline), erase?: bool} | {frames: on|off|display}")
             .interactive(|_| Ok(Box::new(WipeoutM::default()))),
-        CommandSpec::new("3dpoly", "3D Polyline", run_3dpoly)
-            .menu(&["Draw", "3D Polyline"])
-            .alias(&["3p"])
-            .params("{points: [[x,y,z?],...], closed?}")
-            .interactive(|_| Ok(Box::new(Poly3dM::default()))),
-        CommandSpec::new("helix", "Helix", run_helix)
-            .menu(&["Draw", "Helix"])
-            .params("{center, baseRadius, topRadius?, height?, turns?, ccw?, startAngle? (degrees)} → {handle}")
-            .interactive(|_| Ok(Box::new(HelixM::default()))),
         CommandSpec::new("spline.cv", "Control Vertices", run_spline_cv)
             .menu(&["Draw", "Spline", "Control Vertices"])
             .params("{control: [[x,y],...], degree?: 1..10 (default 3), closed?}")

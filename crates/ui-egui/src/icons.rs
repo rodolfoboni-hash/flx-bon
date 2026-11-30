@@ -25,7 +25,6 @@ pub enum Icon {
     Share,
     ZoomWindow,
     Pan,
-    Orbit,
     ZoomExtents,
     Properties,
     Blocks,
@@ -391,12 +390,6 @@ fn paint_file_view(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, dim: bool)
 fn paint_document_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, _dim: bool) {
     use Icon::*;
     match icon {
-        Orbit => {
-            pen.c(12.0, 12.0, 4.0, b);
-            pen.arc(12.0, 12.0, 9.0, 20.0, 160.0, a);
-            pen.arc(12.0, 12.0, 9.0, 200.0, 340.0, a);
-            pen.arrow_tip(3.5, 9.5, -0.4, 1.0, a);
-        }
         Properties => {
             pen.rect(4.0, 3.0, 16.0, 18.0, b);
             for y in [8.0, 12.0, 16.0] {

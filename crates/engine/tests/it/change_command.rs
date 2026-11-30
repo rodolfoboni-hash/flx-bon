@@ -253,20 +253,6 @@ fn elev_sets_the_z_of_every_kind_with_one() {
     assert!(matches!(k, EntityKind::Ellipse(e) if e.center.z == 4.0));
     let (k, _) = elev("(entmake '((0 . \"SOLID\") (10 0.0 170.0 0.0) (11 10.0 170.0 0.0) (12 0.0 180.0 0.0) (13 10.0 180.0 0.0)))");
     assert!(matches!(k, EntityKind::Solid(so) if so.corners.iter().all(|c| c.z == 4.0)));
-    // 3D polylines (made with their z, which a point given to a command doesn't carry).
-    let poly3d = |pts: serde_json::Value| {
-        let mut s = run("");
-        s.execute("3dpoly", &json!({ "points": pts })).unwrap();
-        s.log.clear();
-        s.cmdline("(command \"_.CHANGE\" (entlast) \"\" \"_P\" \"_E\" 4.0 \"\")").unwrap();
-        let EntityKind::Polyline3d(p) = s.doc().unwrap().model.iter().last().unwrap().kind.clone() else { panic!("not a 3D polyline") };
-        (p.points.iter().map(|q| q.z).collect::<Vec<f64>>(), s)
-    };
-    let (zs, _) = poly3d(json!([[0, 220, 2], [10, 220, 2], [20, 230, 2]]));
-    assert_eq!(zs, [4.0, 4.0, 4.0]);
-    let (zs, s) = poly3d(json!([[0, 200, 0], [10, 200, 5], [20, 210, 0]]));
-    assert_eq!(zs, [0.0, 5.0, 0.0]);
-    assert_eq!(said(&s, "Cannot change elevation of objects with differing Z coordinates."), 1, "{:?}", s.log);
     let (k, _) = elev(&format!("{BLOCK} (command \"_.-INSERT\" \"K\" '(200.0 0.0) \"\" \"\" 0 \"\")"));
     let EntityKind::Insert(i) = k else { panic!("not a block reference") };
     assert_eq!((i.insert.z, i.attribs[0].text.insert.z), (4.0, 4.0));

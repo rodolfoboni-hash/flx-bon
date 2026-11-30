@@ -7,7 +7,7 @@
 
 ### Objetivo
 - Editor 2D de fluxogramas de processo químico (PFD/P&ID): equipamentos, linhas de corrente, instrumentos com TAG. No futuro: balanço de massa.
-- Apenas 2D. Funções 3D devem ser ocultadas da interface.
+- Apenas 2D. As funções 3D foram removidas; não reintroduzir.
 - O app principal é `apps/cadcraft`, que vai sendo transformado no FLX Bon. Nomes internos de crates, pastas e binários NÃO mudam (para facilitar merges do upstream); só muda o que o usuário vê.
 
 ### Nome, marca e idioma

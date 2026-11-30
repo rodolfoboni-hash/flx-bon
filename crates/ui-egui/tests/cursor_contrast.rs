@@ -38,7 +38,6 @@ impl Canvas {
         let mut app = CadApp::new(session, Services::default());
         app.canvas.zoom_pending = false;
         app.ui.show_command_line = false;
-        app.ui.show_viewcube = false;
         app.run("options", json!({"theme": "dark", "systemCursor": false, "PICKBOX": 4, "SELECTIONPREVIEW": 1})).unwrap();
         let mut canvas = Self { app, ctx: Self::context(), previous_theme };
         canvas.paint(pos2(640.0, 400.0));

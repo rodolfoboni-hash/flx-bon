@@ -639,7 +639,6 @@ fn measure_counts_coincident_vertices_and_runs_ellipses_by_parameter() {
     // end; the same as a 3D polyline.
     for (cmd, params) in [
         ("pline", json!({"vertices": [[0, 0], [0, 0], [10, 0], [20, 0]]})),
-        ("3dpoly", json!({"points": [[0, 0, 0], [0, 0, 0], [10, 0, 0], [20, 0, 0]]})),
     ] {
         let mut s = Session::new();
         let pl = h(&s.execute(cmd, &params).unwrap());
@@ -1452,19 +1451,15 @@ fn rectang_center_mode_command_line() {
     assert!(near(b.min, 10.0, 10.0) && near(b.max, 14.0, 16.0), "{b:?}");
 }
 
-// ---------------- 3DPOLY / MLINE / HELIX / SPLINE CV ----------------
+// ---------------- MLINE / SPLINE CV ----------------
 
 #[test]
-fn poly3d_json_and_command_line() {
-    let mut s = Session::new();
-    s.execute("3dpoly", &json!({"points": [[0, 0, 0], [1, 0, 2], [1, 1, 3]], "closed": true})).unwrap();
-    assert!(matches!(last(&s), EntityKind::Polyline3d(p) if p.points.len() == 3 && p.points[2].z == 3.0 && p.closed));
-    assert!(s.execute("3dpoly", &json!({"points": [[0, 0]]})).is_err());
-    s.cmdline("3dpoly 0,0 1,0 1,1 u 2,2 c").unwrap();
-    assert!(s.running.is_none());
-    assert!(matches!(last(&s), EntityKind::Polyline3d(p) if p.points.len() == 3 && p.closed));
-    assert_eq!(s.state().unwrap().undo.len(), 2);
+fn removed_3d_commands_are_not_registered() {
+    for id in ["3dpoly", "3p", "helix", "3dorbit", "3do", "orbit"] {
+        assert!(crate::find_command(id).is_none(), "{id} must not be registered");
+    }
 }
+
 
 #[test]
 fn mline_json_and_command_line() {
@@ -1490,30 +1485,6 @@ fn mline_json_and_command_line() {
     assert!(matches!(last(&s), EntityKind::MLine(m) if m.closed && m.vertices.len() == 3));
 }
 
-#[test]
-fn helix_json_and_command_line() {
-    let mut s = Session::new();
-    s.execute("helix", &json!({"center": [0, 0], "baseRadius": 2, "topRadius": 1, "height": 6, "turns": 2})).unwrap();
-    match last(&s) {
-        EntityKind::Helix(h) => {
-            assert!(near(h.start_point().xy(), 2.0, 0.0));
-            let top = h.end_point();
-            assert!((top.z - 6.0).abs() < 1e-9 && near(top.xy(), 1.0, 0.0));
-        }
-        k => panic!("{k:?}"),
-    }
-    assert!(s.execute("helix", &json!({"center": [0, 0], "baseRadius": 1, "turns": 1e9})).is_err());
-    s.cmdline("helix 0,0 1 2 t 4 w cw 5").unwrap();
-    assert!(s.running.is_none(), "{}", s.prompt_text());
-    match last(&s) {
-        EntityKind::Helix(h) => {
-            let top = h.end_point();
-            assert!((top.z - 5.0).abs() < 1e-9 && near(top.xy(), 2.0, 0.0));
-            assert!(!h.ccw && h.point_at(0.05).y < 0.0, "clockwise twist");
-        }
-        k => panic!("{k:?}"),
-    }
-}
 
 #[test]
 fn spline_cv_json_and_command_line() {
@@ -1587,9 +1558,7 @@ fn new_draw_commands_survive_garbage_input() {
         "revcloud.freehand",
         "wipeout",
         "breakline",
-        "3dpoly",
         "mline",
-        "helix",
         "spline.cv",
         "centermark",
         "centerline",

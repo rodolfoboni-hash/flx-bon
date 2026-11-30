@@ -72,32 +72,3 @@ pub(super) fn viewport_label(p: &egui::Painter, rect: Rect) {
     let at = pos2(rect.left() + 10.0, rect.top() + 8.0);
     p.text(at, egui::Align2::LEFT_TOP, crate::tl!("+  |  Top  |  2D Wireframe"), crate::theme::small(), t.canvas_ink);
 }
-
-pub(super) fn draw_viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect) {
-    let l = crate::viewcube::Layout::new(rect);
-    let p = ui.painter_at(rect);
-    crate::viewcube::show(app, ui, &l);
-    // UCS pill: the current UCS's name and a down chevron, drawn as lines rather than a "⌄"
-    // glyph that a UI font may lack (it showed as a box, #1541).
-    let pill = l.pill;
-    p.rect_filled(pill, 8.0, Color32::from_rgb(0x48, 0x50, 0x5c));
-    let ink = Tokens::DARK.canvas_ink;
-    let label = p.layout_no_wrap(ucs_pill_text(app), crate::theme::small(), ink);
-    let (gap, chevron) = (4.0, 6.0);
-    let left = pill.center().x - (label.size().x + gap + chevron) / 2.0;
-    let mid = pill.center().y;
-    p.galley(pos2(left, mid - label.size().y / 2.0), label.clone(), ink);
-    let x = left + label.size().x + gap;
-    p.line(vec![pos2(x, mid - 1.5), pos2(x + chevron / 2.0, mid + 1.5), pos2(x + chevron, mid - 1.5)], Stroke::new(1.2, ink));
-}
-
-/// The ViewCube pill's label: WCS, or the current UCS's name (cut short); the menu arrow is drawn
-/// beside it as lines (#1541).
-fn ucs_pill_text(app: &CadApp) -> String {
-    let (u, name) = app.session.ucs_named();
-    if u.is_world() && name.is_empty() {
-        return crate::tl!("WCS").to_string();
-    }
-    let n = if name.is_empty() { crate::tl!("Unnamed").to_string() } else { name };
-    if n.chars().count() > 8 { n.chars().take(7).chain(std::iter::once('…')).collect() } else { n }
-}

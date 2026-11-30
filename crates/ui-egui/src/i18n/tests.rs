@@ -156,7 +156,7 @@ fn missing_commands_menus_tools_and_snap_labels(language: &str) -> Vec<String> {
         sources.insert(*label);
         sources.extend(path.iter().copied());
     }
-    for groups in [crate::palettes::DRAFTING, crate::palettes::MODELING] {
+    for groups in [crate::palettes::DRAFTING] {
         for (name, large, small) in groups {
             sources.insert(*name);
             sources.extend(large.iter().chain(*small).map(|(_, _, label)| *label));
@@ -420,24 +420,6 @@ fn counts_and_templates_follow_each_catalog_and_keep_inserted_text() {
     });
     assert_eq!(t("Layers"), "Layers", "language must not leak out of a render scope");
     assert_eq!(count(2, "{n} contributor", "{n} contributors"), "2 contributors");
-}
-
-#[test]
-fn the_wcs_pill_draws_its_arrow_instead_of_a_glyph_a_font_may_lack() {
-    // #1541: "WCS ⌄" showed a box where the UI font had no "⌄"; the chevron is now drawn as
-    // lines, so no catalog and no language paints the glyph.
-    let ctx = egui::Context::default();
-    crate::framework::install_headless(&ctx);
-    let mut app = CadApp::new(Session::new(), Services::default());
-    for language in &LANGUAGES {
-        assert!(!language.source.contains('\u{2304}'), "{}.tsv still has the \u{2304} glyph", language.code);
-        app.run("ui.language", json!({ "lang": language.code })).unwrap();
-        app.logic(&ctx);
-        let label = tr(app.language(), "WCS");
-        let text = render(&mut app, &ctx);
-        assert!(text.lines().any(|l| l == label), "{}: the pill reads {label}", language.code);
-        assert!(!text.contains('\u{2304}'), "{}: no \u{2304} glyph is painted", language.code);
-    }
 }
 
 fn painted_text(shapes: &[egui::epaint::ClippedShape]) -> String {

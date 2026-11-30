@@ -43,7 +43,6 @@ fn snapshot(ui: &UiState) -> Result<Value, String> {
         "showFileTabs": ui.show_file_tabs,
         "showStatusBar": ui.show_status_bar,
         "showCommandLine": ui.show_command_line,
-        "showViewcube": ui.show_viewcube,
         "showLayerList": ui.show_layer_list,
         "toolsetTab": ui.toolset_tab,
         "collapsedGroups": ui.collapsed_groups,
