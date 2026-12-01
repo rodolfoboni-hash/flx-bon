@@ -44,8 +44,8 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => "CADCraft",
-        LaunchIdentity::NightlyV1 => "CADCraft Nightly",
+        LaunchIdentity::Stable => "FLX Bon",
+        LaunchIdentity::NightlyV1 => "FLX Bon Nightly",
     }
 }
 

@@ -4,6 +4,24 @@
 # UTF-8: context<TAB>English source<TAB>Portuguese translation.
 # Empty context = ordinary label; @plural = one|other forms with {n}.
 # Keep command IDs, keywords, technology/product names and user data unchanged.
+	About FLX Bon	Sobre o FLX Bon
+	FLX Bon Help	Ajuda do FLX Bon
+	Exit	Sair
+	Print Setup	Configurar impressão
+	Publish	Publicar
+	Transform	Transformar
+	Duplicate	Duplicar
+	Trim and Extend	Aparar e estender
+	Corners	Cantos
+	Advanced	Avançado
+	Hide FLX Bon	Ocultar FLX Bon
+	Aliases are saved in your FLX Bon profile and survive restarts.	Os aliases são salvos no perfil do FLX Bon e permanecem após reiniciar.
+	Check for updates when FLX Bon starts	Verificar atualizações ao iniciar o FLX Bon
+	When turned off, FLX Bon does not automatically offer updates.	Quando desativado, o FLX Bon não oferece atualizações automaticamente.
+	FLX Bon keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	O FLX Bon guarda estas preferências para sua conta e as restaura ao iniciar.
+	Back to FLX Bon's shortcut	Voltar ao atalho do FLX Bon
+	A shortcut you give wins over FLX Bon's own. Changes apply at once and are kept for next time.	Seus atalhos têm prioridade e são salvos imediatamente.
+	FLX Bon is up to date.	O FLX Bon está atualizado.
 	  Cancel  	  Cancelar  
 	  OK  	  OK  
 	 or [	 ou [

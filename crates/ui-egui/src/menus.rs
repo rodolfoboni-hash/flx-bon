@@ -127,8 +127,8 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.dialog.dsettings", "Drafting Settings...", &[], None),
     #[cfg(not(target_arch = "wasm32"))]
     ("ui.updates.check", "Check for Updates…", &["Help", "Check for Updates…"], None),
-    ("ui.dialog.about", "About CADCraft", &["Help", "About CADCraft"], None),
-    ("ui.dialog.commands", "Command Reference", &["Help", "CADCraft Help"], Some("F1")),
+    ("ui.dialog.about", "About FLX Bon", &["Help", "About FLX Bon"], None),
+    ("ui.dialog.commands", "Command Reference", &["Help", "FLX Bon Help"], Some("F1")),
     ("ui.toggle.history", "Command History", &["Window", "Command History"], Some("F2")),
     ("ui.cmdline.lines", "Command Line History Lines", &[], None),
     ("ui.cmdline.clear", "Clear Command History", &[], None),
@@ -137,7 +137,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.shortcuts", "Keyboard Shortcuts...", &["Tools", "Customize", "Keyboard Shortcuts..."], None),
     ("ui.language", "Language", &[], None),
     ("ui.noop", "", &[], None),
-    ("ui.quit", "Quit CADCraft", &[], Some("Cmd+Q")),
+    ("ui.quit", "Exit", &[], Some("Cmd+Q")),
 ];
 
 pub fn is_ui_command(id: &str) -> bool {
@@ -743,6 +743,56 @@ pub fn tree(app: &CadApp) -> Vec<(String, Vec<Entry>)> {
             order(entries, &r.children);
         }
     }
+    let item = |id: &str, label: &str| -> Entry {
+        let spec = cadcraft_engine::find_command(id);
+        Entry::Item {
+            label: label.into(),
+            id: id.into(),
+            shortcut: if id == "ui.quit" { Some("Cmd+Q".into()) } else { spec.and_then(|c| crate::keys::shown(user, id, c.shortcut)) },
+            enabled: spec.is_none_or(|c| crate::clipboard::offered(&app.session, c)),
+        }
+    };
+    let group = |label: &str, children: Vec<Entry>| Entry::Sub { label: label.into(), children };
+    for (menu, entries) in &mut out {
+        match menu.as_str() {
+            "File" => {
+                *entries = vec![
+                    item("new", "New Drawing"), item("open", "Open"),
+                    group(OPEN_RECENT, recent_entries(app)),
+                    item("qsave", "Save"), item("saveas", "Save As"),
+                    item("import", "Import"), item("export", "Export"),
+                    item("pagesetup", "Page Setup Manager"), item("stylesmanager", "Print Setup"),
+                    item("plot", "Print"), item("publish", "Publish"), item("ui.quit", "Exit"),
+                ];
+            }
+            "Edit" => entries.retain(|entry| !matches!(entry, Entry::Item { label, .. } if ["Cut with Base Point", "Copy with Base Point", "Paste as Block", "Paste to Original Coordinates", "Quick Select..."].contains(&label.as_str()))),
+            "Help" => entries.retain(|entry| !matches!(entry, Entry::Item { id, .. } if id == "ui.sample" || id == "ui.updates.check")),
+            "Modify" => {
+                let sub = |name: &str| entries.iter().find(|e| matches!(e, Entry::Sub { label, .. } if label == name)).cloned();
+                let object = sub("Object");
+                let array = sub("Array");
+                let clip = sub("Clip");
+                let scales = sub("Annotative Object Scale");
+                let mut result = vec![item("matchprop", "Match Properties")];
+                result.extend(object);
+                result.push(item("erase", "Erase"));
+                result.push(group("Transform", vec![item("move", "Move"), item("rotate", "Rotate"), item("scale", "Scale"), item("stretch", "Stretch"), item("lengthen", "Lengthen")]));
+                let mut duplicate = vec![item("copy", "Copy"), item("mirror", "Mirror"), item("offset", "Offset")];
+                duplicate.extend(array);
+                result.push(group("Duplicate", duplicate));
+                result.push(group("Trim and Extend", vec![item("trim", "Trim"), item("extend", "Extend"), item("break", "Break"), item("breakatpoint", "Break At Point"), item("join", "Join")]));
+                result.push(group("Corners", vec![item("chamfer", "Chamfer"), item("fillet", "Fillet"), item("blend", "Blend")]));
+                let mut advanced = Vec::new();
+                advanced.extend(clip);
+                advanced.extend(scales);
+                advanced.extend([item("overkill", "Delete Duplicate Objects"), item("ncopy", "Copy Nested Objects"), item("chspace", "Change Space")]);
+                result.push(group("Advanced", advanced));
+                result.push(item("explode", "Explode"));
+                *entries = result;
+            }
+            _ => {}
+        }
+    }
     out
 }
 
@@ -779,6 +829,7 @@ pub(crate) fn shortcut_label(s: &str, mac: bool) -> String {
 pub(crate) fn entry_ui(ui: &mut egui::Ui, e: &Entry, clicked: &mut Option<String>) {
     match e {
         Entry::Item { label, id, shortcut, enabled } => {
+            if id == "ui.quit" { ui.separator(); }
             let mut b = egui::Button::new(crate::i18n::t(label));
             if let Some(s) = shortcut {
                 b = b.shortcut_text(shortcut_label(s, ui.ctx().os().is_mac()));
@@ -816,6 +867,7 @@ pub fn menu_bar(app: &mut CadApp, ui: &mut egui::Ui) {
                         }
                     });
                 }
+                ui.separator();
                 for (icon, id, label) in [
                     (crate::icons::Icon::New, "new", "New Drawing"),
                     (crate::icons::Icon::Open, "open", "Open"),
@@ -971,6 +1023,7 @@ pub(crate) fn builtin_shortcuts() -> Vec<(egui::KeyboardShortcut, &'static str)>
         (sc(cmd, Key::Z), "u"),
         (sc(cmd, Key::Y), "redo"),
         (sc(cmd, Key::N), "new"),
+        (sc(cmd, Key::Q), "ui.quit"),
         (sc(cmd, Key::W), "close"),
         (sc(cmd, Key::O), "ui.open"),
         (sc(cmd_shift, Key::S), "ui.saveas"),
@@ -1014,6 +1067,11 @@ pub fn shortcuts(app: &mut CadApp, ctx: &egui::Context) {
     let pairs = crate::keys::effective_cached(ctx, &app.ui.shortcuts);
     crate::clipboard::mirror(app, ctx);
     if app.closing.is_some() {
+        return;
+    }
+    let quit = KeyboardShortcut::new(Modifiers::COMMAND, Key::Q);
+    if ctx.input_mut(|i| i.consume_shortcut(&quit)) {
+        app.start("ui.quit");
         return;
     }
     crate::clipboard::pump(app, ctx);

@@ -639,7 +639,16 @@ fn device_choices(ctx: &egui::Context) -> std::sync::Arc<Vec<cadcraft_doc::Plott
 
 /// A page setup's device, or `"None"` (plot to PDF on the page's paper).
 fn device_label(page: &cadcraft_doc::PageSetup) -> &str {
-    if page.device.trim().is_empty() { "None" } else { page.device.as_str() }
+    if page.device.trim().is_empty() { "None" } else { display_device(&page.device) }
+}
+
+fn display_device(name: &str) -> &str {
+    match name {
+        "CADCraft PDF" => "FLX Bon PDF",
+        "CADCraft PNG" => "FLX Bon PNG",
+        "CADCraft SVG" => "FLX Bon SVG",
+        _ => name,
+    }
 }
 
 /// A page setup's plot style table, or `"None"`.
@@ -690,7 +699,7 @@ fn page_rows(
         }
         for dev in choices.devices.iter() {
             let on = dev.name.eq_ignore_ascii_case(&page.device);
-            if ui.selectable_label(on, &dev.name).on_hover_text(format!("{} ({})", dev.description, dev.output.as_str().to_uppercase())).clicked()
+            if ui.selectable_label(on, display_device(&dev.name)).on_hover_text(format!("{} ({})", dev.description, dev.output.as_str().to_uppercase())).clicked()
                 && !on
             {
                 change = Some(("device", json!(dev.name)));

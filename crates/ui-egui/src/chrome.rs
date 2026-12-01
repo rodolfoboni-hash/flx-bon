@@ -17,8 +17,8 @@ pub fn title_and_toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
     egui::Panel::top("cc_title_toolbar").exact_size(28.0).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
         let title = match app.session.state() {
-            Ok(st) if !app.ui.start_tab => format!("CADCraft      {}{}", st.title, if st.title.contains('.') { "" } else { ".dwg" }),
-            _ => format!("CADCraft      {}", crate::tl!("Start")),
+            Ok(st) if !app.ui.start_tab => format!("FLX Bon      {}{}", st.title, if st.title.contains('.') { "" } else { ".dwg" }),
+            _ => format!("FLX Bon      {}", crate::tl!("Start")),
         };
         let bar = craft_ui::shell::TitleBar::new().show_titled(ui, craft_ui::shell::Title::new(title), |_, _| {}, |_, _| {});
         if bar.close_requested {
@@ -34,7 +34,8 @@ pub fn file_tabs(app: &mut CadApp, ui: &mut egui::Ui) {
         let r = ui.max_rect();
         let mut x = r.left() + 4.0;
         let ib = Rect::from_min_size(pos2(x, r.top() + 4.0), vec2(18.0, 18.0));
-        icons::paint(ui.painter(), ib.shrink(1.0), Icon::Switcher, false);
+        ui.painter().rect_filled(ib.shrink(1.0), 2.0, egui::Color32::from_rgb(25, 96, 190));
+        ui.painter().text(ib.center(), egui::Align2::CENTER_CENTER, "FB", egui::FontId::proportional(9.0), egui::Color32::WHITE);
         x += 24.0;
         let plus = Rect::from_min_size(pos2(x, r.top() + 4.0), vec2(18.0, 18.0));
         let presp = ui.interact(plus, ui.scope_id().with("tab+"), Sense::click());
@@ -397,6 +398,9 @@ pub fn start_page(app: &mut CadApp, ui: &mut egui::Ui) {
     let left = Rect::from_min_size(r.min, vec2(300.0, r.height()));
     p.rect_filled(left, 0.0, t.chrome_dark);
     p.rect_filled(Rect::from_min_max(pos2(left.right(), r.top()), r.max), 0.0, t.chrome);
+    let logo = Rect::from_min_size(pos2(left.left() + 34.0, left.top() + 15.0), vec2(38.0, 38.0));
+    p.rect_filled(logo, 4.0, egui::Color32::from_rgb(25, 96, 190));
+    p.text(logo.center(), egui::Align2::CENTER_CENTER, "FB", egui::FontId::proportional(20.0), egui::Color32::WHITE);
     p.text(
         pos2(left.left() + 34.0, left.top() + 70.0),
         egui::Align2::LEFT_CENTER,

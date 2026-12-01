@@ -375,13 +375,8 @@ fn stencil_bits(stencil: Switch) -> u8 {
     if stencil == Switch::Off { 0 } else { STENCIL_BITS }
 }
 
-#[cfg(target_os = "macos")]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/cadcraft-macos-512.png");
-#[cfg(not(target_os = "macos"))]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/cadcraft-256.png");
-
 fn app_icon() -> Option<egui::IconData> {
-    eframe::icon_data::from_png_bytes(APP_ICON_PNG).map_err(|e| log::warn!("app icon: {e}")).ok()
+    Some(cadcraft_ui_egui::logo::icon())
 }
 
 /// The version this build reports: the prepared nightly identity, or the workspace version.
@@ -639,7 +634,7 @@ fn main() -> eframe::Result {
             // it, so nothing after `run_native` can be relied on there.
             app.services.at_exit = Some(Box::new(move || nightly_session::finish_once(&exit_watch, previous_unclean)));
             if previous_unclean {
-                app.set_status("CADCraft Nightly ended unexpectedly last time; your drawings were recovered where autosave had them.");
+                app.set_status("FLX Bon Nightly ended unexpectedly last time; your drawings were recovered where autosave had them.");
             }
             // File dialogs are sheets on macOS: a modal loop inside the event handler crashes the
             // app when the dialog is resized (#1527).

@@ -339,7 +339,7 @@ fn file_form(file: &std::path::Path, src: &Drawing, head: &[u8]) -> Result<(Opti
         return Err(bad(
             "refedit",
             format!(
-                "{} is an {code} file, and CADCraft writes only 2000 to 2018 files, so the edit couldn't be saved in the file's own version; open it with XOPEN instead",
+                "{} is an {code} file, and FLX Bon writes only 2000 to 2018 files, so the edit couldn't be saved in the file's own version; open it with XOPEN instead",
                 file.display()
             ),
         ));

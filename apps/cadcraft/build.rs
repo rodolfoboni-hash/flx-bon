@@ -6,10 +6,40 @@
 
 #[path = "src/build_channel.rs"]
 mod build_channel;
+#[path = "../../assets/flx_bon_logo.rs"]
+mod flx_bon_logo;
+
+fn windows_icon() -> std::io::Result<std::path::PathBuf> {
+    let pixels = flx_bon_logo::pixels();
+    let image_len = 40u32 + 64 * 64 * 4 + 64 * 8;
+    let mut ico = Vec::new();
+    ico.extend_from_slice(&[0, 0, 1, 0, 1, 0, 64, 64, 0, 0, 1, 0, 32, 0]);
+    ico.extend_from_slice(&image_len.to_le_bytes());
+    ico.extend_from_slice(&22u32.to_le_bytes());
+    ico.extend_from_slice(&40u32.to_le_bytes());
+    ico.extend_from_slice(&64i32.to_le_bytes());
+    ico.extend_from_slice(&128i32.to_le_bytes());
+    ico.extend_from_slice(&1u16.to_le_bytes());
+    ico.extend_from_slice(&32u16.to_le_bytes());
+    ico.extend_from_slice(&0u32.to_le_bytes());
+    ico.extend_from_slice(&(64u32 * 64 * 4).to_le_bytes());
+    ico.extend_from_slice(&[0; 16]);
+    for y in (0..64).rev() {
+        for x in 0..64 {
+            let i = (y * 64 + x) * 4;
+            ico.extend_from_slice(&[pixels[i + 2], pixels[i + 1], pixels[i], pixels[i + 3]]);
+        }
+    }
+    ico.extend_from_slice(&[0; 64 * 8]);
+    let path = std::path::PathBuf::from(std::env::var_os("OUT_DIR").ok_or_else(|| std::io::Error::other("OUT_DIR missing"))?).join("flx-bon.ico");
+    std::fs::write(&path, ico)?;
+    Ok(path)
+}
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=src/build_channel.rs");
+    println!("cargo:rerun-if-changed=../../assets/flx_bon_logo.rs");
     println!("cargo:rerun-if-changed=../../assets/app-icon/cadcraft.ico");
     println!("cargo:rerun-if-changed=../../assets/app-icon/cadcraft-nightly.ico");
     println!("cargo:rerun-if-env-changed=CADCRAFT_REQUIRE_WINRES");
@@ -48,9 +78,16 @@ fn main() {
         return;
     }
     let mut res = winresource::WindowsResource::new();
-    res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "CADCraft Nightly" } else { "CADCraft" })
-        .set("FileDescription", if nightly { "CADCraft Nightly computer-aided design" } else { "CADCraft computer-aided design" })
+    let icon = match windows_icon() {
+        Ok(icon) => icon,
+        Err(error) => {
+            eprintln!("could not create FLX Bon icon: {error}");
+            std::process::exit(1);
+        }
+    };
+    res.set_icon(&icon.to_string_lossy())
+        .set("ProductName", if nightly { "FLX Bon Nightly" } else { "FLX Bon" })
+        .set("FileDescription", "FLX Bon computer-aided design")
         .set("CompanyName", "Learning Machines LLC")
         .set("LegalCopyright", "Copyright (c) 2026 ArtCraft Team and the CADCraft contributors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "cadcraft.exe")
