@@ -82,7 +82,7 @@ fn read(path: &Path) -> Result<Option<UiState>, String> {
     let mut ui: UiState = serde_json::from_value(fields).map_err(|error| format!("{}: invalid workspace: {error}", path.display()))?;
     ui.show_toolbar = false;
     if !current {
-        ui.show_palettes = true;
+        ui.show_palettes = false;
         ui.show_toolsets = true;
         ui.show_command_line = true;
     }

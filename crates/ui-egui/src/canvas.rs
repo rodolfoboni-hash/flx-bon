@@ -41,7 +41,7 @@ use pick::{edit_text_at, hatch_at, wheel_zoom_points};
 #[cfg(test)]
 use viewport::viewport_highlight_tolerance;
 use viewport::{HoverPart, VpContent, VpHighlight, draw_vp_content, ensure_vp_content};
-use widgets::{draw_tiles, draw_ucs_icon, tile_rects, tile_xf, viewport_label};
+use widgets::{draw_tiles, draw_ucs_icon, tile_rects, tile_xf};
 
 /// World ↔ screen transform for the canvas rect.
 #[derive(Clone, Copy, Debug)]
@@ -289,7 +289,12 @@ struct Navigation<'a> {
 
 fn navigate_canvas(app: &mut CadApp, ui: &mut egui::Ui, nav: &Navigation<'_>) -> Option<(bool, bool)> {
     let p = nav.pointer;
-    let inside = p.hover_pos.is_some_and(|at| nav.rect.contains(at) && ui.ctx().layer_id_at(at) == Some(ui.layer_id()) && nav.response.hovered());
+    let inside = p.hover_pos.is_some_and(|at| {
+        nav.rect.contains(at)
+            && !crate::cmdline::contains_pointer(app, ui.max_rect(), at)
+            && ui.ctx().layer_id_at(at) == Some(ui.layer_id())
+            && nav.response.hovered()
+    });
     let on_menu = p.hover_pos.is_some_and(|at| over_canvas_menu(app, at));
     app.session.ctrl_down = p.mods.ctrl;
     ui.input(|i| {
@@ -580,7 +585,6 @@ fn paint_pointer_overlay(frame: &mut CanvasPaint<'_>, paper_rect: Option<Rect>, 
             crate::viewcube::ucs_icon(app, ui, rect, &place);
         }
     }
-    viewport_label(painter, rect);
     // Typing and Escape reach the command line even when its overlay is hidden, unless the
     // inline constraint editor already handled this frame's keys (Enter would otherwise repeat
     // `last_command`, e.g. immediately undoing the edit after Cmd+Z).
@@ -1071,6 +1075,10 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         hover_pos,
         raw_world,
     });
+    if app.ui.show_command_line {
+        crate::cmdline::show(app, ui, full);
+    }
+    crate::palettes::floating_toolsets(app, ui.ctx(), full);
 }
 
 /// Put the cursor at `raw` (world, `None` off the canvas): snaps, ortho and polar, a locked

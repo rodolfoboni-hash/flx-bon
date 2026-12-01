@@ -123,7 +123,7 @@ impl Header {
         h.set_str("CLAYER", "0");
         h.set_i64("CECOLOR", 256);
         h.set_str("CELTYPE", "ByLayer");
-        h.set_i64("CELWEIGHT", -1);
+        h.set_i64("CELWEIGHT", 0);
         h.set_f64("CELTSCALE", 1.0);
         h.set_f64("LTSCALE", 1.0);
         h.set_i64("PSLTSCALE", 1);

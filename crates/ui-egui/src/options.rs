@@ -510,6 +510,7 @@ impl CadApp {
         if let Some(vars) = v.get("sysvars") {
             cadcraft_engine::cmd::options::restore(&mut self.session, vars);
         }
+        self.session.settings.lwdisplay = false;
         // The user's aliases (ALIASEDIT) are settings, not drawing data; a malformed section is
         // skipped by the engine without touching the aliases already in use.
         if let Some(aliases) = v.get("aliases") {

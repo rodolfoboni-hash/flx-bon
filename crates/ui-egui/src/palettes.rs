@@ -141,6 +141,44 @@ fn command_known(id: &str) -> bool {
     cadcraft_engine::find_command(id).is_some() || crate::menus::is_ui_command(id)
 }
 
+/// Tool Sets floats above the drawing instead of taking space from it.
+pub fn floating_toolsets(app: &mut CadApp, ctx: &egui::Context, canvas: Rect) {
+    if !app.ui.show_toolsets {
+        let window = ctx.content_rect();
+        let edge = Rect::from_min_max(pos2(window.right() - 3.0, window.top()), window.right_bottom());
+        if ctx.input(|i| i.pointer.hover_pos().is_some_and(|p| edge.contains(p))) {
+            app.ui.show_toolsets = true;
+        }
+    }
+    if app.ui.show_toolsets {
+        let width = 300.0_f32.min(canvas.width().max(0.0));
+        let height = (canvas.height() * 0.72).min(600.0).max(0.0);
+        egui::Area::new(egui::Id::unique("flx_toolsets_overlay"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(pos2(canvas.right() - width, canvas.top()))
+            .movable(false)
+            .show(ctx, |ui| {
+                ui.set_min_size(vec2(width, height));
+                ui.set_max_size(vec2(width, height));
+                toolsets(app, ui);
+            });
+    } else {
+        egui::Area::new(egui::Id::unique("flx_toolsets_reopen"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(pos2(canvas.right() - 24.0, canvas.top() + 8.0))
+            .movable(false)
+            .show(ctx, |ui| {
+                let (r, response) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
+                ui.painter().rect_filled(r, 2.0, Tokens::get().chrome);
+                icons::paint(ui.painter(), r.shrink(4.0), Icon::Switcher, false);
+                icons::describe_control(ui, &response, "Tool Sets", None, false);
+                if response.on_hover_text(crate::tl!("Tool Sets")).clicked() {
+                    app.ui.show_toolsets = true;
+                }
+            });
+    }
+}
+
 /// Tool Sets strip with drafting commands and the collapse control.
 pub fn toolsets(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();

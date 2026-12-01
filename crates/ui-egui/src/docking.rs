@@ -8,8 +8,7 @@
 use std::sync::Arc;
 
 use craft_behavior::DockSide;
-use craft_behavior::dock::{Action, Column, DockEdge, DockError, DockPlacement, Group, Layout, Location, Node, Permissions, SplitSize, Target};
-use craft_behavior::flow::Axis;
+use craft_behavior::dock::{Action, DockEdge, DockError, DockPlacement, Layout, Location, Node, Permissions, SplitSize, Target};
 use craft_ui::contract::{Bind, BodyCx, MemoKey, MemoProps, PlainData, SizeLimits, Tracked};
 use craft_ui::docking::{DockConfig, DockHeights, DockPanels, DockSides, GroupAt, PanelSpec, PanelSpecs};
 use craft_ui::patterns::dock::DockArea;
@@ -93,7 +92,7 @@ pub type Workspace = craft_behavior::dock::Workspace<Panel>;
 
 /// The panel layout's shape version, saved beside it. Layouts saved without it, or with an
 /// older one, are the split frames from before the dock columns and give way to the default.
-pub const LAYOUT_VERSION: u32 = 4;
+pub const LAYOUT_VERSION: u32 = 5;
 
 /// Default width for the Tool Sets palette when placed separately.
 pub const TOOL_SETS_WIDTH: f32 = 220.0;
@@ -102,22 +101,9 @@ pub const PALETTES_WIDTH: f32 = 300.0;
 /// Layers' body height above Properties in a dock column.
 const LAYERS_HEIGHT: f32 = 280.0;
 
-fn dock(side: DockEdge, width: f32, groups: &[Panel]) -> Node<Panel> {
-    let groups = groups.iter().map(|panel| Group::new(vec![*panel], 0)).collect();
-    Node::dock(side, vec![Column::new(groups).with_width(width)])
-}
-
-/// The drawing and the tools, command line and properties in the right dock.
+/// The drawing occupies the default workspace; the toolsets and command line float over it.
 pub fn default_workspace() -> Workspace {
-    Workspace::new(Layout::new(
-        Some(Node::split(
-            Axis::X,
-            SplitSize::FixedSecond(PALETTES_WIDTH),
-            tabs(Panel::Canvas),
-            dock(DockEdge::End, PALETTES_WIDTH, &[Panel::ToolSets, Panel::CommandLine, Panel::Properties]),
-        )),
-        Vec::new(),
-    ))
+    Workspace::new(Layout::new(Some(tabs(Panel::Canvas)), Vec::new()))
 }
 
 /// The default dock for palettes.
@@ -191,6 +177,9 @@ fn home(layout: &Layout<Panel>, panel: Panel) -> Vec<Action<Panel>> {
 pub fn validate(workspace: &Workspace) -> Result<(), String> {
     workspace.validate().map_err(|error| error.to_string())?;
     let layout = workspace.layout();
+    if [Panel::Properties, Panel::ToolSets, Panel::CommandLine].iter().any(|panel| layout.contains(panel)) {
+        return Err("This panel is no longer available in the dock".into());
+    }
     if !layout.contains(&Panel::Canvas) {
         return Err("The panel layout must contain its document view".into());
     }
@@ -424,23 +413,16 @@ impl DockOperation {
 }
 
 fn sync(workspace: &mut Workspace, app: &crate::CadApp) -> Result<(), String> {
-    set_visible(workspace, Panel::ToolSets, app.ui.show_toolsets)?;
-    set_visible(workspace, Panel::CommandLine, app.ui.show_command_line)?;
     if !app.ui.show_palettes {
         set_visible(workspace, Panel::Layers, false)?;
-        set_visible(workspace, Panel::Properties, false)?;
-    } else if !workspace.layout().contains(&Panel::Layers) && !workspace.layout().contains(&Panel::Properties) {
-        // Reopen the palette that closed last before the one recorded beside it.
-        set_visible(workspace, Panel::Properties, true)?;
+    } else if !workspace.layout().contains(&Panel::Layers) {
         set_visible(workspace, Panel::Layers, true)?;
     }
     Ok(())
 }
 
 fn publish_visibility(app: &mut crate::CadApp, workspace: &Workspace) {
-    app.ui.show_toolsets = workspace.layout().contains(&Panel::ToolSets);
-    app.ui.show_command_line = workspace.layout().contains(&Panel::CommandLine);
-    app.ui.show_palettes = workspace.layout().contains(&Panel::Layers) || workspace.layout().contains(&Panel::Properties);
+    app.ui.show_palettes = workspace.layout().contains(&Panel::Layers);
 }
 
 pub fn command(app: &mut crate::CadApp, reset: bool, params: &Value) -> Result<Value, String> {

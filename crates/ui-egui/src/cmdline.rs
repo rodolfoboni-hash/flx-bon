@@ -543,11 +543,19 @@ fn visible_lines(app: &CadApp, canvas: Rect, bar: Rect) -> usize {
 }
 
 /// Draw the floating command bar and its history over the bottom-centre of `canvas`; the bar is 48 % of the canvas width, clamped to 360–760 points and never wider than the canvas minus 8 points.
+fn bar_rect(canvas: Rect) -> Rect {
+    let w = (canvas.width() * 0.48).clamp(360.0, 760.0).min((canvas.width() - 8.0).max(0.0));
+    Rect::from_min_size(pos2(canvas.left() + 4.0, canvas.bottom() - 34.0), vec2(w, 24.0))
+}
+
+pub(crate) fn contains_pointer(app: &CadApp, canvas: Rect, at: Pos2) -> bool {
+    app.ui.show_command_line && zones(app, canvas, bar_rect(canvas)).all.contains(at)
+}
+
 pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
     let t = Tokens::get();
-    let w = (canvas.width() * 0.48).clamp(360.0, 760.0).min((canvas.width() - 8.0).max(0.0));
-    let h = 24.0;
-    let bar = Rect::from_min_size(pos2(canvas.center().x - w / 2.0, canvas.bottom() - h - 10.0), vec2(w, h));
+    let bar = bar_rect(canvas);
+    let (w, h) = (bar.width(), bar.height());
     let p = ui.painter_at(canvas);
     history(app, ui, canvas, bar);
     // History lines above the bar (the expanded window replaces them).
