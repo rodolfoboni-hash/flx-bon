@@ -712,8 +712,10 @@ fn main() -> eframe::Result {
             if sample {
                 let _ = app.run("ui.sample", serde_json::json!({}));
             }
-            for f in &files {
-                app.open_path(f);
+            if !sample {
+                for f in &files {
+                    app.open_path(f);
+                }
             }
             // Start reading any launch-time documents before the first frame. Later events use
             // this same inbox, including the normal unsaved-changes handling for quit requests.
@@ -723,7 +725,7 @@ fn main() -> eframe::Result {
                 apple_events::poll(&inbox, &mut app, &cc.egui_ctx);
                 inbox
             };
-            if app.session.docs.is_empty() {
+            if app.session.docs.is_empty() && files.is_empty() {
                 // In the units the profile asks for (MEASUREINIT, restored above).
                 let metric = app.session.settings.measureinit;
                 app.session.new_drawing(metric);

@@ -27,16 +27,12 @@ pub fn title_and_toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
     });
 }
 
-/// File tabs: switcher, "+", Start, open drawings.
+/// Open drawing tabs and a button to add a drawing.
 pub fn file_tabs(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
     egui::Panel::top("cc_file_tabs").exact_size(26.0).frame(egui::Frame::NONE.fill(t.chrome_dark)).show(ui, |ui| {
         let r = ui.max_rect();
         let mut x = r.left() + 4.0;
-        let ib = Rect::from_min_size(pos2(x, r.top() + 4.0), vec2(18.0, 18.0));
-        ui.painter().rect_filled(ib.shrink(1.0), 2.0, egui::Color32::from_rgb(25, 96, 190));
-        ui.painter().text(ib.center(), egui::Align2::CENTER_CENTER, "FB", egui::FontId::proportional(9.0), egui::Color32::WHITE);
-        x += 24.0;
         let plus = Rect::from_min_size(pos2(x, r.top() + 4.0), vec2(18.0, 18.0));
         let presp = ui.interact(plus, ui.scope_id().with("tab+"), Sense::click());
         icons::paint(ui.painter(), plus.shrink(2.0), Icon::Plus, false);
@@ -55,15 +51,20 @@ pub fn file_tabs(app: &mut CadApp, ui: &mut egui::Ui) {
                 // The close button takes the tab's hover, so `resp.hovered()` would make the tab and
                 // its X flicker while the pointer is on the X.
                 let hovered = ui.rect_contains_pointer(tr);
+                let shade = |amount| egui::Color32::from_rgb(
+                    t.canvas.r().saturating_sub(amount),
+                    t.canvas.g().saturating_sub(amount),
+                    t.canvas.b().saturating_sub(amount),
+                );
                 ui.painter().rect_filled(
                     tr,
-                    0.0,
+                    egui::CornerRadius { nw: 4, ne: 4, sw: 0, se: 0 },
                     if active {
-                        t.tab_active
+                        t.canvas
                     } else if hovered {
-                        t.chrome
+                        shade(9)
                     } else {
-                        t.chrome_dark
+                        shade(18)
                     },
                 );
                 // The name ends in "…" when it doesn't fit before the close button (#513).
@@ -88,15 +89,9 @@ pub fn file_tabs(app: &mut CadApp, ui: &mut egui::Ui) {
                     close = cresp.clicked();
                 }
                 icons::describe_control(ui, &resp, label, Some(active), true);
-                ui.painter().vline(tr.right(), tr.y_range(), Stroke::new(1.0, t.border));
-                x += w;
+                x += w + 2.0;
                 (resp.clicked(), close, resp)
             };
-        let (c, _, _) =
-            tab(ui, crate::tl!("Start"), false, app.ui.start_tab || app.session.docs.is_empty(), false, 110.0, ui.scope_id().with("tab_start"));
-        if c {
-            app.ui.start_tab = true;
-        }
         let mut switch_to = None;
         let mut close = None;
         let titles: Vec<(usize, String, bool, bool)> =

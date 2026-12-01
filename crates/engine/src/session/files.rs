@@ -1,11 +1,30 @@
 use super::{DocState, Drawing, EngineError, Result, Session, Space, Value, Vec2, View, cmd};
 
 impl Session {
-    /// Append a new untitled drawing (`DrawingN`, metric or imperial default view), end a running command, make it active, bump the document epoch and return its index.
+    /// The lowest available name among the open drawings.
+    pub(crate) fn next_untitled_title(&self) -> String {
+        let mut n = 1_u64;
+        loop {
+            let title = format!("Prancha {n:03}");
+            let taken = self.docs.iter().any(|doc| {
+                doc.title.eq_ignore_ascii_case(&title)
+                    || (doc.path.is_some()
+                        && std::path::Path::new(&doc.title)
+                            .file_stem()
+                            .is_some_and(|stem| stem.to_string_lossy().eq_ignore_ascii_case(&title)))
+            });
+            if !taken {
+                return title;
+            }
+            n += 1;
+        }
+    }
+
+    /// Append a new untitled drawing and make it active.
     pub fn new_drawing(&mut self, metric: bool) -> usize {
         self.untitled_counter += 1;
         let d = if metric { Drawing::new_metric() } else { Drawing::new_imperial() };
-        let mut st = DocState::new(d, &format!("Drawing{}", self.untitled_counter), None);
+        let mut st = DocState::new(d, &self.next_untitled_title(), None);
         st.set_view_quiet(if metric { View { center: Vec2::new(210.0, 148.5), height: 297.0, twist: 0.0 } } else { View::default() });
         self.end_running();
         self.docs.push(st);
